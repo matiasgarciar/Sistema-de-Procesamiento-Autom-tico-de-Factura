@@ -1,0 +1,53 @@
+---
+extraer_datos_de_facturas_desde_imagenes:
+  description: 'Procesar un lote de imágenes/PDFs de facturas desde {ruta_carpeta_entrada}
+    y extraer datos estructurados clave incluyendo: número de factura, fecha, nombre
+    del proveedor, monto total, monto de impuestos, subtotal, y cualquier línea de
+    artículos. Usar OCR y análisis de visión para leer texto con precisión de varios
+    formatos y layouts de facturas.'
+  expected_output: 'Un array JSON conteniendo datos extraídos para cada factura procesada
+    con campos: numero_factura, fecha_factura, nombre_proveedor, monto_total, monto_impuestos,
+    subtotal, articulos_linea, puntaje_confianza, y ruta_archivo_original. Incluir
+    puntajes de confianza para cada campo extraído.'
+  agent: especialista_en_extraccion_de_datos_ocr
+validar_y_normalizar_datos_de_facturas:
+  description: Validar los datos extraídos de facturas para consistencia y precisión.
+    Normalizar formatos de fecha a formato ISO, estandarizar valores monetarios, limpiar
+    nombres de proveedores, validar cálculos matemáticos (subtotal + impuestos = total),
+    y marcar posibles errores OCR. Aplicar reglas de negocio y verificaciones de calidad
+    de datos.
+  expected_output: 'Un objeto JSON con datos de facturas validados y normalizados,
+    incluyendo: formatos de campos estandarizados, estado de validación para cada
+    campo, errores o inconsistencias detectadas, ajustes de confianza, y recomendaciones
+    para revisión manual si es necesario.'
+  agent: especialista_en_validacion_y_normalizacion_de_datos
+  context:
+  - extraer_datos_de_facturas_desde_imagenes
+almacenar_datos_de_facturas_en_base_de_datos:
+  description: Insertar los datos validados de facturas en la base de datos {nombre_base_datos}.
+    Verificar facturas duplicadas, asegurar integridad referencial, manejar restricciones
+    de base de datos, y mantener auditorías. Crear relaciones entre tablas de facturas,
+    proveedores y artículos mientras se preserva trazabilidad a documentos originales.
+  expected_output: 'Resultados de inserción en base de datos con: IDs de registros
+    insertados exitosamente, resultados de detección de duplicados, cualquier violación
+    de restricciones, logs de transacciones, y confirmación de integridad de datos.
+    Incluir mapeo entre registros de base de datos y rutas de archivos originales.'
+  agent: administrador_de_almacenamiento_en_base_de_datos
+  context:
+  - validar_y_normalizar_datos_de_facturas
+generar_reporte_de_calidad_del_procesamiento:
+  description: Analizar todo el pipeline de procesamiento de facturas y generar un
+    reporte integral de calidad. Calcular métricas de precisión por campo, identificar
+    errores comunes de OCR, analizar patrones de falla de validación, y proporcionar
+    estadísticas de procesamiento. Crear insights accionables para mejorar el rendimiento
+    del sistema.
+  expected_output: 'Un reporte detallado de calidad en formato JSON conteniendo: precisión
+    general de procesamiento por tipo de campo, distribuciones de puntajes de confianza
+    OCR, patrones de errores de validación, métricas de tiempo de procesamiento, tasas
+    de éxito/falla, recomendaciones para mejoras del sistema, y facturas marcadas
+    que requieren revisión manual.'
+  agent: analista_de_control_de_calidad_y_reportes
+  context:
+  - extraer_datos_de_facturas_desde_imagenes
+  - validar_y_normalizar_datos_de_facturas
+  - almacenar_datos_de_facturas_en_base_de_datos
